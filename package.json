@@ -12,7 +12,7 @@
     "watch": "vite build --watch"
   },
   "dependencies": {
-    "@antarctica-global/ai-wattch-constants": "^1.0.2",
+    "@antarctica-global/ai-wattch-constants": "1.0.2",
     "d3-shape": "^3.2.0",
     "lucide-react": "^0.263.1",
     "react": "^18.2.0",
