@@ -16,6 +16,7 @@ import {
 } from "../core/api";
 import { MESSAGE_TYPES } from "../constants";
 import { fetchUserLocationInternal } from "../shared/utils/locationService";
+import { isAllowedFlagIconUrl } from "../shared/utils/flagIconUrl";
 import { defaultConsumptionByPlatform } from "../shared/utils/defaults";
 
 console.log("Service worker started");
@@ -248,6 +249,11 @@ const handleMessage = async (
         return true;
 
       case MESSAGE_TYPES.FETCH_IMAGE:
+        if (!isAllowedFlagIconUrl(message?.data?.flagIcon)) {
+          console.warn("AI Watch: Rejected FETCH_IMAGE for disallowed URL");
+          sendResponse({ error: "Disallowed image URL" });
+          return false;
+        }
         const res = await fetch(message.data.flagIcon, {
           cache: "force-cache",
         });
