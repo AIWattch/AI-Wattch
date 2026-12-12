@@ -7,16 +7,18 @@ import manifest from "./manifest.json";
 const TARGET_BROWSER = process?.env?.TARGET_BROWSER || "chrome";
 console.log(`Building for target browser: ${TARGET_BROWSER}`);
 
-export default defineConfig({
-  // @ts-ignore
-  // Enable this in prod build for stores
-  // esbuild: {
-  //   drop: ["console", "debugger"],
-  // },
+export default defineConfig(({ mode }) => ({
+  // In production builds, strip console.log / console.debug calls (marked
+  // pure so the minifier removes them) while keeping console.warn /
+  // console.error for real problems.
+  esbuild:
+    mode === "production"
+      ? { pure: ["console.log", "console.debug"] }
+      : undefined,
   plugins: [react(), crx({ manifest, browser: TARGET_BROWSER })],
   server: {
     cors: {
       origin: [/chrome-extension:\/\//],
     },
   },
-});
+}));

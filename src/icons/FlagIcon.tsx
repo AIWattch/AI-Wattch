@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { sendToBackground } from "../core";
 import { MESSAGE_TYPES } from "../constants";
+import { isAllowedFlagIconUrl } from "../shared/utils/flagIconUrl";
 
 // In-memory cache of URL → blobURL
 const iconCache = new Map<string, string>();
@@ -25,6 +26,11 @@ const FlagIcon = ({
   // Fetch + Cache helper
   // --------------------------
   const fetchAndCacheIcon = async (url: string) => {
+    // Only fetch from the flag CDN allowlist
+    if (!isAllowedFlagIconUrl(url)) {
+      throw new Error("Disallowed flag icon URL");
+    }
+
     // Hit cache first
     if (iconCache.has(url)) {
       return iconCache.get(url)!;
@@ -47,6 +53,7 @@ const FlagIcon = ({
   // --------------------------
   const getIconFallBack = async (isRetry: boolean = false) => {
     if (!flagIcon) return;
+    if (!isAllowedFlagIconUrl(flagIcon)) return;
 
     if (
       refetch.current.hasTriedFallback &&
@@ -71,6 +78,10 @@ const FlagIcon = ({
         type: MESSAGE_TYPES.FETCH_IMAGE,
         data: { flagIcon },
       });
+      if (typeof blobUrl !== "string") {
+        console.error("Failed to load fallback flag:", err);
+        return;
+      }
       iconCache.set(flagIcon, blobUrl);
 
       setSrc(blobUrl);
