@@ -64,7 +64,7 @@ const startMonitoring = (platform: string) => {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["disabled"],
+    attributeFilter: ["disabled", "aria-label"],
     // characterData: true,
     // attributes: true,
   });

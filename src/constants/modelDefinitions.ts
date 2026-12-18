@@ -558,27 +558,21 @@ export const LLM_MODELS: ModelInfo[] = [
   },
   {
     modelName: "Gemini 4 Hydrogen",
-    detectionName: "Everyday help",
+    detectionName: "Hydrogen",
     platform: "gemini",
     modelId: "gemini-4-hydrogen",
   },
   {
     modelName: "Gemini 4 Neon",
-    detectionName: "Deeper analysis",
+    detectionName: "Neon",
     platform: "gemini",
     modelId: "gemini-4-neon",
   },
   {
     modelName: "Gemini 4 Carbon",
-    detectionName: "Most complex work",
+    detectionName: "Carbon",
     platform: "gemini",
     modelId: "gemini-4-carbon",
-  },
-  {
-    modelName: "Gemini 4 Argon",
-    detectionName: "Code & analysis",
-    platform: "gemini",
-    modelId: "gemini-4-argon",
   },
   {
     modelName: "Gemini 4 Argon",

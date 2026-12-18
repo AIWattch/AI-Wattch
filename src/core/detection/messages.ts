@@ -17,6 +17,7 @@ let hasCodeBlock: boolean = false;
 let allowedToTrack: boolean = false;
 
 let geminiWasGenerating = false;
+let claudeWasGenerating = false;
 
 const debounceDetectModel = debounce((node: Node) => {
   if (!node) return;
@@ -166,6 +167,12 @@ const checkIfResponseCompleted = (node: Node, platform: SupportedPlatform) => {
     return true;
   }
 
+  const label =
+    node instanceof Element ? node.getAttribute("aria-label") : null;
+  if (platform === "chatgpt" && label === "Start Voice") {
+    return true;
+  }
+
   if (!hasStarted || !(node instanceof HTMLElement)) {
     console.log("DEBUG: Came here 1");
     return false;
@@ -248,19 +255,42 @@ const ProcessResponse = (platform: SupportedPlatform) => {
 
   if (platform === "chatgpt") {
     console.log("DEBUG: Came here 5");
-    const allOutputNodes = document.querySelectorAll(
-      '[data-message-author-role="assistant"]',
-    ) as NodeListOf<HTMLElement>;
-    const allInputNodes = document.querySelectorAll(
-      '[data-message-author-role="user"]',
-    ) as NodeListOf<HTMLElement>;
+    const allOutputNodes = document.querySelectorAll<HTMLElement>(
+      'section[aria-label="DIL content"], [data-assistant-markdown-root], [data-chatgpt-assistant-response], [data-message-author-role="assistant"], [data-turn="assistant"]',
+    );
+    const allInputNodes = document.querySelectorAll<HTMLElement>(
+      '[data-message-author-role="user"], [data-turn="user"]',
+    );
+    const allUserRoleNodes = document.querySelectorAll<HTMLElement>(
+      '[data-conversation-role="user"]',
+    );
 
-    if (allOutputNodes.length !== 0 && allInputNodes.length !== 0) {
-      const outputNode = allOutputNodes[allOutputNodes.length - 1];
+    if (allOutputNodes.length !== 0) {
+      const currentOutputNodes = document.querySelectorAll<HTMLElement>(
+        'section[aria-label="DIL content"]',
+      );
+      const assistantMarkdownNodes = document.querySelectorAll<HTMLElement>(
+        "[data-assistant-markdown-root]",
+      );
+      const chatgptOutputNodes = document.querySelectorAll<HTMLElement>(
+        "[data-chatgpt-assistant-response]",
+      );
+      const outputNode =
+        currentOutputNodes[currentOutputNodes.length - 1] ||
+        assistantMarkdownNodes[assistantMarkdownNodes.length - 1] ||
+        chatgptOutputNodes[chatgptOutputNodes.length - 1] ||
+        allOutputNodes[allOutputNodes.length - 1];
+      const userRoleNode = allUserRoleNodes[allUserRoleNodes.length - 1];
+      const userContainer = userRoleNode?.parentElement?.cloneNode(true) as
+        | HTMLElement
+        | undefined;
+      userContainer?.querySelector('[data-conversation-role="user"]')?.remove();
       const inputNode = allInputNodes[allInputNodes.length - 1];
 
       const outputText = outputNode.innerText;
-      const inputText = inputNode.innerText;
+      const inputText = userContainer
+        ? userContainer.innerText
+        : inputNode?.innerText || "";
 
       console.log("DEBUG: Came here 6", { outputNode });
 
@@ -375,23 +405,29 @@ export const createMessageObserver = (
     if (!allowedToTrack) return;
 
     mutations.forEach((mutation) => {
-      // Claude: detect response completion when send button becomes re-enabled
-      if (
-        (mutation.type === "childList" || mutation.type === "attributes") &&
-        platform === "claude" &&
-        hasStarted &&
-        mutation.target instanceof HTMLButtonElement &&
-        (mutation.target.getAttribute("aria-label") === "Send message" ||
-          mutation.target.getAttribute("aria-label") === "Use voice mode")
-      ) {
-        hasStarted = false;
-        console.log(
-          "DEBUG: 👁️ AI Wattch: Claude response completed (send button re-enabled)",
+      if (platform === "claude") {
+        const isGenerating = !!document.querySelector(
+          'button[aria-label*="Stop response"], button[aria-label*="Stop generating"], button[data-testid="stop-button"]',
         );
-        setLastTokenTime();
-        const sendObject = ProcessResponse(platform);
-        onNewMessage(sendObject);
-        return;
+        if (isGenerating) {
+          claudeWasGenerating = true;
+        }
+
+        const voiceButtonAdded = [...mutation.addedNodes].some(
+          (node) =>
+            node instanceof Element &&
+            (node.matches('button[aria-label="Use voice mode"]') ||
+              node.querySelector('button[aria-label="Use voice mode"]')),
+        );
+        const generationEnded = claudeWasGenerating && !isGenerating;
+
+        if (hasStarted && (generationEnded || voiceButtonAdded)) {
+          claudeWasGenerating = false;
+          hasStarted = false;
+          setLastTokenTime();
+          onNewMessage(ProcessResponse(platform));
+          return;
+        }
       }
 
       if (mutation.type === "childList") {
