@@ -57,7 +57,12 @@
         "src/assets/fonts/Outfit-700.ttf",
         "src/content/noAccess.html"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ]
     }
   ],
   "content_security_policy": {
