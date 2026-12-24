@@ -275,6 +275,12 @@ export const LLM_MODELS: ModelInfo[] = [
     modelId: "gpt-5.5",
   },
   {
+    modelName: "GPT-6.3 Astra",
+    detectionName: "6.3 Astra",
+    platform: "chatgpt",
+    modelId: "gpt-6.3-astra",
+  },
+  {
     modelName: "GPT-5.6 Sol Pro",
     detectionName: "5.6 Pro",
     platform: "chatgpt",
