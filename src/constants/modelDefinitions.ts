@@ -275,6 +275,12 @@ export const LLM_MODELS: ModelInfo[] = [
     modelId: "gpt-5.5",
   },
   {
+    modelName: "GPT-6.3 Astra",
+    detectionName: "6.3 Astra",
+    platform: "chatgpt",
+    modelId: "gpt-6.3-astra",
+  },
+  {
     modelName: "GPT-5.6 Sol Pro",
     detectionName: "5.6 Pro",
     platform: "chatgpt",
@@ -443,6 +449,18 @@ export const LLM_MODELS: ModelInfo[] = [
     modelId: "claude-sonnet-4-6",
   },
   {
+    modelName: "Claude Opus 5.6",
+    detectionName: "Opus 5.6",
+    platform: "claude",
+    modelId: "claude-opus-5-6",
+  },
+  {
+    modelName: "Claude Sonnet 5.6",
+    detectionName: "Sonnet 5.6",
+    platform: "claude",
+    modelId: "claude-sonnet-5-6",
+  },
+  {
     modelName: "Claude Fable 5.2",
     detectionName: "Fable 5.2",
     platform: "claude",
@@ -555,6 +573,12 @@ export const LLM_MODELS: ModelInfo[] = [
     detectionName: "Gemini 3.5 Flash",
     platform: "gemini",
     modelId: "gemini-3.5-flash",
+  },
+  {
+    modelName: "Gemini Helium",
+    detectionName: "Helium",
+    platform: "gemini",
+    modelId: "gemini-helium",
   },
   {
     modelName: "Gemini 4 Hydrogen",
