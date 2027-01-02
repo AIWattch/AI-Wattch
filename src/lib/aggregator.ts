@@ -16,7 +16,7 @@ export interface RollupSummary extends ModelRollup {
 
 // Not in @antarctica-global/ai-wattch-constants — defined locally
 const WH_PER_SMARTPHONE_CHARGE = 15;
-const WH_PER_LIGHTBULB_HOUR = 0.01;
+const WH_PER_LIGHTBULB_HOUR = 10; // 10 W LED bulb (was 0.01, which is kWh)
 
 export function aggregateRecords(records: DailyRecord[]): RollupSummary {
   const byModel: Record<string, ModelRollup> = {};

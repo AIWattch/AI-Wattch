@@ -35,7 +35,7 @@ describe("aggregateRecords", () => {
     expect(summary.sessions).toBe(7);
     expect(summary.prompts).toBe(21);
     expect(summary.smartphone_charges).toBeCloseTo(70 / 15);
-    expect(summary.lightbulb_hours).toBeCloseTo(70 / 0.01);
+    expect(summary.lightbulb_hours).toBeCloseTo(70 / 10);
   });
 
   it("correctly sums all fields across 30 records", () => {
